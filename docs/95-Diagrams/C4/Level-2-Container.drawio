@@ -1,0 +1,36 @@
+# Enterprise-AgentBench - C4 Level 2 Container Diagram
+
+```mermaid
+flowchart TB
+
+    %% Users
+    User["👤 AI Researcher"]
+
+    %% Applications
+    Frontend["🖥️ Next.js Frontend<br/>Dashboard • Authentication • UI"]
+    Backend["⚙️ FastAPI Backend<br/>Business Logic • REST API"]
+
+    %% Databases
+    PostgreSQL[("🐘 PostgreSQL<br/>Users • Organizations • Benchmarks")]
+    Redis[("⚡ Redis<br/>Cache • Sessions")]
+    Qdrant[("🔎 Qdrant<br/>Embeddings • Agent Memory")]
+    MinIO[("📦 MinIO<br/>Files • Reports • Datasets")]
+
+    %% External Services
+    OpenAI["🤖 OpenAI / Claude / Gemini"]
+    GitHub["🐙 GitHub"]
+    SMTP["📧 Email Service"]
+
+    %% Connections
+    User -->|HTTPS| Frontend
+    Frontend -->|REST API| Backend
+
+    Backend --> PostgreSQL
+    Backend --> Redis
+    Backend --> Qdrant
+    Backend --> MinIO
+
+    Backend -->|LLM API| OpenAI
+    Backend -->|Git Operations| GitHub
+    Backend -->|Email| SMTP
+```
