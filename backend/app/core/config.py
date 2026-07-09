@@ -5,12 +5,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     """
-    Application configuration loaded from environment variables.
+    Application configuration.
     """
 
-    APP_NAME: str = "Enterprise-AgentBench"
-    APP_VERSION: str = "0.1.0"
-    ENVIRONMENT: str = "development"
+    APP_NAME: str
+    APP_VERSION: str
+    ENVIRONMENT: str
+
+    DATABASE_URL: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -20,9 +22,6 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """
-    Returns a cached Settings instance.
-    """
     return Settings()
 
 
