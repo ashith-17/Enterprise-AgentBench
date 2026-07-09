@@ -1,0 +1,24 @@
+                👤 AI Researcher
+
+                👤 AI Engineer
+
+                👤 Organization Admin
+
+                        │
+                        │
+                        ▼
+
+       ┌─────────────────────────────────────────┐
+       │                                         │
+       │       Enterprise-AgentBench             │
+       │                                         │
+       │  Train • Evaluate • Benchmark Agents    │
+       │                                         │
+       └─────────────────────────────────────────┘
+
+        │             │              │
+        │             │              │
+        ▼             ▼              ▼
+
+ OpenAI/Claude   GitHub APIs     Email Service
+ (LLM Providers) (Tool APIs)      (SMTP)
