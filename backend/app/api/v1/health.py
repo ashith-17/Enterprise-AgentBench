@@ -1,14 +1,26 @@
+import logging
+
 from fastapi import APIRouter
+
+from app.schemas.response import SuccessResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
 
-@router.get("/health", tags=["Health"])
+@router.get(
+    "/health",
+    response_model=SuccessResponse,
+    tags=["Health"],
+)
 def health_check():
-    """
-    Health check endpoint.
-    """
-    return {
-        "status": "healthy",
-        "service": "Enterprise-AgentBench",
-    }
+    logger.info("Health check endpoint accessed.")
+
+    return SuccessResponse(
+        message="Health check successful.",
+        data={
+            "status": "healthy",
+            "service": "Enterprise-AgentBench",
+        },
+    )
