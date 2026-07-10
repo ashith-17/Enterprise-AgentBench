@@ -1,5 +1,4 @@
 from datetime import datetime
-from enum import Enum
 
 from sqlalchemy import (
     Boolean,
@@ -8,23 +7,19 @@ from sqlalchemy import (
     Integer,
     String,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+
+from sqlalchemy.orm import (
+    Mapped,
+    mapped_column,
+    relationship,
+)
 
 from app.database.base import Base
 
 
-class ProjectStatus(str, Enum):
-    """
-    Available project statuses.
-    """
-
-    ACTIVE = "active"
-    ARCHIVED = "archived"
-
-
 class Project(Base):
     """
-    Project database model.
+    Project entity.
     """
 
     __tablename__ = "projects"
@@ -52,7 +47,7 @@ class Project(Base):
 
     status: Mapped[str] = mapped_column(
         String(50),
-        default=ProjectStatus.ACTIVE.value,
+        default="active",
         nullable=False,
     )
 
@@ -66,4 +61,21 @@ class Project(Base):
         DateTime,
         default=datetime.utcnow,
         nullable=False,
+    )
+
+    organization = relationship(
+        "Organization",
+        back_populates="projects",
+    )
+
+    agents = relationship(
+        "Agent",
+        back_populates="project",
+        cascade="all, delete-orphan",
+    )
+
+    conversations = relationship(
+        "Conversation",
+        back_populates="project",
+        cascade="all, delete-orphan",
     )
