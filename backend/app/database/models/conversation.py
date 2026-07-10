@@ -1,20 +1,25 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean
-from sqlalchemy import DateTime
-from sqlalchemy import ForeignKey
-from sqlalchemy import Integer
-from sqlalchemy import String
-from sqlalchemy.orm import Mapped
-from sqlalchemy.orm import mapped_column
-from sqlalchemy.orm import relationship
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+)
+
+from sqlalchemy.orm import (
+    Mapped,
+    mapped_column,
+    relationship,
+)
 
 from app.database.base import Base
 
 
 class Conversation(Base):
     """
-    Conversation between a user and an AI agent.
+    Conversation entity.
     """
 
     __tablename__ = "conversations"
@@ -43,6 +48,7 @@ class Conversation(Base):
     status: Mapped[str] = mapped_column(
         String(50),
         default="active",
+        nullable=False,
     )
 
     created_by: Mapped[int] = mapped_column(
@@ -53,13 +59,33 @@ class Conversation(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow,
+        nullable=False,
     )
 
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
+        nullable=False,
     )
 
-    project = relationship("Project")
-    agent = relationship("Agent")
-    creator = relationship("User")
+    project = relationship(
+        "Project",
+        back_populates="conversations",
+    )
+
+    agent = relationship(
+        "Agent",
+        back_populates="conversations",
+    )
+
+    messages = relationship(
+        "Message",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+    )
+
+    runs = relationship(
+        "AgentRun",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+    )

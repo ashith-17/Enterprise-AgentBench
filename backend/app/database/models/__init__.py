@@ -5,6 +5,8 @@ from app.database.models.project import Project
 from app.database.models.agent import Agent
 from app.database.models.conversation import Conversation
 from app.database.models.message import Message
+from app.database.models.agent_config import AgentConfig
+from app.database.models.agent_run import AgentRun
 
 __all__ = [
     "User",
@@ -12,6 +14,8 @@ __all__ = [
     "Membership",
     "Project",
     "Agent",
+    "AgentConfig",
+    "AgentRun",
     "Conversation",
     "Message",
 ]

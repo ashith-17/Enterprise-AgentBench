@@ -3,22 +3,24 @@ from datetime import datetime
 from sqlalchemy import (
     Boolean,
     DateTime,
-    Float,
     ForeignKey,
     Integer,
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped
-from sqlalchemy.orm import mapped_column
+
+from sqlalchemy.orm import (
+    Mapped,
+    mapped_column,
+    relationship,
+)
 
 from app.database.base import Base
 
 
 class Message(Base):
     """
-    Stores every message exchanged
-    inside a conversation.
+    Chat message.
     """
 
     __tablename__ = "messages"
@@ -37,7 +39,6 @@ class Message(Base):
     role: Mapped[str] = mapped_column(
         String(20),
         nullable=False,
-        default="user",
     )
 
     content: Mapped[str] = mapped_column(
@@ -45,37 +46,19 @@ class Message(Base):
         nullable=False,
     )
 
-    model_name: Mapped[str | None] = mapped_column(
-        String(100),
-        nullable=True,
-    )
-
-    prompt_tokens: Mapped[int] = mapped_column(
-        Integer,
-        default=0,
-    )
-
-    completion_tokens: Mapped[int] = mapped_column(
-        Integer,
-        default=0,
-    )
-
-    total_tokens: Mapped[int] = mapped_column(
-        Integer,
-        default=0,
-    )
-
-    latency: Mapped[float | None] = mapped_column(
-        Float,
-        nullable=True,
-    )
-
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow,
+        nullable=False,
     )
 
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
+        nullable=False,
+    )
+
+    conversation = relationship(
+        "Conversation",
+        back_populates="messages",
     )

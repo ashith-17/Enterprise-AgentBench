@@ -7,15 +7,18 @@ from sqlalchemy import (
     Integer,
     String,
 )
-from sqlalchemy.orm import Mapped
-from sqlalchemy.orm import mapped_column
+from sqlalchemy.orm import (
+    Mapped,
+    mapped_column,
+    relationship,
+)
 
 from app.database.base import Base
 
 
 class Agent(Base):
     """
-    AI Agent belonging to a project.
+    AI agent.
     """
 
     __tablename__ = "agents"
@@ -41,26 +44,9 @@ class Agent(Base):
         nullable=True,
     )
 
-    agent_type: Mapped[str] = mapped_column(
-        String(100),
-        default="assistant",
-        nullable=False,
-    )
-
-    model_name: Mapped[str] = mapped_column(
-        String(100),
-        default="gpt-4o-mini",
-        nullable=False,
-    )
-
-    system_prompt: Mapped[str] = mapped_column(
-        String(5000),
-        default="You are a helpful assistant.",
-        nullable=False,
-    )
-
-    temperature: Mapped[float] = mapped_column(
-        default=0.7,
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
         nullable=False,
     )
 
@@ -70,8 +56,23 @@ class Agent(Base):
         nullable=False,
     )
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        default=datetime.utcnow,
-        nullable=False,
+    project = relationship(
+        "Project",
+        back_populates="agents",
+    )
+
+    configs = relationship(
+        "AgentConfig",
+        back_populates="agent",
+        cascade="all, delete-orphan",
+    )
+
+    conversations = relationship(
+        "Conversation",
+        back_populates="agent",
+    )
+
+    runs = relationship(
+        "AgentRun",
+        back_populates="agent",
     )
