@@ -1,16 +1,14 @@
-# =========================
 # Python
-# =========================
 __pycache__/
 *.py[cod]
-*$py.class
+*.pyo
+*.pyd
 
-# Virtual Environment
+# Virtual environments
 .venv/
 venv/
-env/
 
-# Environment Variables
+# Environment variables
 .env
 *.env
 
@@ -18,26 +16,30 @@ env/
 .vscode/
 .idea/
 
-# OS Files
-.DS_Store
-Thumbs.db
+# Python caches
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
 # Logs
 *.log
 
-# Python Tooling
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Node
+node_modules/
 
 # Build
 dist/
 build/
-*.egg-info/
 
-# Coverage
-.coverage
-htmlcov/
+# Alembic cache
+*.pyc
 
-# Local Database
-*.sqlite3
+# SQLite
+*.db
