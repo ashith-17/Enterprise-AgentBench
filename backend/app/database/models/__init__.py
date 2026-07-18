@@ -7,6 +7,7 @@ from app.database.models.conversation import Conversation
 from app.database.models.message import Message
 from app.database.models.agent_config import AgentConfig
 from app.database.models.agent_run import AgentRun
+from app.database.models.document import Document
 
 __all__ = [
     "User",
@@ -18,4 +19,5 @@ __all__ = [
     "AgentRun",
     "Conversation",
     "Message",
+    "Document",
 ]

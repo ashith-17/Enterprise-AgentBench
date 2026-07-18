@@ -16,7 +16,6 @@ class OpenAIProvider(BaseLLMProvider):
     """
 
     def __init__(self):
-
         self.client = OpenAI(
             api_key=settings.OPENAI_API_KEY,
             base_url=settings.OPENAI_BASE_URL,
@@ -32,7 +31,7 @@ class OpenAIProvider(BaseLLMProvider):
         response = self.client.chat.completions.create(
             model=request.model,
             temperature=request.temperature,
-            messages=request.messages
+            messages=request.messages,
         )
 
         latency = time.perf_counter() - start

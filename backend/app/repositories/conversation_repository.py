@@ -19,7 +19,7 @@ class ConversationRepository:
         conversation: Conversation,
     ) -> Conversation:
         """
-        Create conversation.
+        Create a conversation.
         """
 
         self.db.add(conversation)
@@ -28,12 +28,12 @@ class ConversationRepository:
 
         return conversation
 
-    def get_active_by_id(
+    def get_by_id(
         self,
         conversation_id: int,
     ) -> Conversation | None:
         """
-        Return active conversation.
+        Return an active conversation by ID.
         """
 
         return (
@@ -50,7 +50,7 @@ class ConversationRepository:
         project_id: int,
     ) -> list[Conversation]:
         """
-        Return conversations for project.
+        Return all active conversations for a project.
         """
 
         return (
@@ -68,7 +68,7 @@ class ConversationRepository:
         conversation: Conversation,
     ) -> Conversation:
         """
-        Update conversation.
+        Update a conversation.
         """
 
         self.db.flush()
@@ -81,7 +81,7 @@ class ConversationRepository:
         conversation: Conversation,
     ) -> None:
         """
-        Soft delete conversation.
+        Soft delete a conversation.
         """
 
         conversation.is_active = False
