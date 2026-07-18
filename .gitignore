@@ -43,3 +43,6 @@ build/
 
 # SQLite
 *.db
+
+# Uploaded documents
+uploads/

@@ -7,8 +7,6 @@ class ChatRequest:
     Normalized chat request.
     """
 
-    system_prompt: str
-
     messages: list[dict]
 
     model: str

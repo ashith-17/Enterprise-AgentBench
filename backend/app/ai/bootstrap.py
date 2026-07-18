@@ -1,7 +1,11 @@
-from app.ai.providers.openai_provider import OpenAIProvider
+from app.ai.providers.groq_provider import GroqProvider
 from app.ai.registry import ProviderRegistry
 
-ProviderRegistry.register(
-    "openai",
-    OpenAIProvider(),
-)
+
+def register_providers():
+
+    if "groq" not in ProviderRegistry.providers():
+        ProviderRegistry.register(
+            "groq",
+            GroqProvider(),
+        )

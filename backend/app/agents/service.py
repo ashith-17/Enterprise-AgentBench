@@ -1,12 +1,12 @@
 from sqlalchemy.orm import Session
 
-from app.database.models.agent import Agent
-from app.database.models.user import User
 from app.agents.schemas import (
     AgentCreateRequest,
-    AgentUpdateRequest,
     AgentResponse,
+    AgentUpdateRequest,
 )
+from app.database.models.agent import Agent
+from app.database.models.user import User
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.membership_repository import MembershipRepository
 from app.repositories.project_repository import ProjectRepository
@@ -61,18 +61,18 @@ class AgentService:
             project_id=request.project_id,
             name=request.name,
             description=request.description,
-            agent_type=request.agent_type,
-            model_name=request.model_name,
-            system_prompt=request.system_prompt,
-            temperature=request.temperature,
         )
 
-        agent = self.agent_repository.create(agent)
+        agent = self.agent_repository.create(
+            agent,
+        )
 
         self.db.commit()
         self.db.refresh(agent)
 
-        return AgentResponse.model_validate(agent)
+        return AgentResponse.model_validate(
+            agent,
+        )
 
     def list_agents(
         self,
@@ -109,7 +109,9 @@ class AgentService:
         )
 
         return [
-            AgentResponse.model_validate(agent)
+            AgentResponse.model_validate(
+                agent,
+            )
             for agent in agents
         ]
 
@@ -135,6 +137,11 @@ class AgentService:
             agent.project_id,
         )
 
+        if project is None:
+            raise LookupError(
+                "Project not found."
+            )
+
         membership = (
             self.membership_repository.get_user_membership(
                 current_user.id,
@@ -147,7 +154,9 @@ class AgentService:
                 "You are not allowed to access this agent."
             )
 
-        return AgentResponse.model_validate(agent)
+        return AgentResponse.model_validate(
+            agent,
+        )
 
     def update(
         self,
@@ -172,6 +181,11 @@ class AgentService:
             agent.project_id,
         )
 
+        if project is None:
+            raise LookupError(
+                "Project not found."
+            )
+
         membership = (
             self.membership_repository.get_user_membership(
                 current_user.id,
@@ -186,17 +200,17 @@ class AgentService:
 
         agent.name = request.name
         agent.description = request.description
-        agent.agent_type = request.agent_type
-        agent.model_name = request.model_name
-        agent.system_prompt = request.system_prompt
-        agent.temperature = request.temperature
 
-        agent = self.agent_repository.update(agent)
+        agent = self.agent_repository.update(
+            agent,
+        )
 
         self.db.commit()
         self.db.refresh(agent)
 
-        return AgentResponse.model_validate(agent)
+        return AgentResponse.model_validate(
+            agent,
+        )
 
     def delete(
         self,
@@ -220,6 +234,11 @@ class AgentService:
             agent.project_id,
         )
 
+        if project is None:
+            raise LookupError(
+                "Project not found."
+            )
+
         membership = (
             self.membership_repository.get_user_membership(
                 current_user.id,
@@ -232,6 +251,8 @@ class AgentService:
                 "You are not allowed to delete this agent."
             )
 
-        self.agent_repository.soft_delete(agent)
+        self.agent_repository.soft_delete(
+            agent,
+        )
 
         self.db.commit()

@@ -1,4 +1,5 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
+from pydantic import ConfigDict
 
 
 class AgentCreateRequest(BaseModel):
@@ -9,10 +10,6 @@ class AgentCreateRequest(BaseModel):
     project_id: int
     name: str
     description: str | None = None
-    agent_type: str = "assistant"
-    model_name: str = "gpt-4o-mini"
-    system_prompt: str = "You are a helpful assistant."
-    temperature: float = 0.7
 
 
 class AgentUpdateRequest(BaseModel):
@@ -22,10 +19,6 @@ class AgentUpdateRequest(BaseModel):
 
     name: str
     description: str | None = None
-    agent_type: str
-    model_name: str
-    system_prompt: str
-    temperature: float
 
 
 class AgentResponse(BaseModel):
@@ -41,8 +34,4 @@ class AgentResponse(BaseModel):
     project_id: int
     name: str
     description: str | None
-    agent_type: str
-    model_name: str
-    system_prompt: str
-    temperature: float
     is_active: bool

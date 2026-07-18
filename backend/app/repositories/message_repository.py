@@ -107,3 +107,47 @@ class MessageRepository:
         message.is_active = False
 
         self.db.flush()
+
+    def create_user_message(
+        self,
+        *,
+        conversation_id: int,
+        content: str,
+    ) -> Message:
+        """
+        Create a user message.
+        """
+
+        message = Message(
+            conversation_id=conversation_id,
+            role="user",
+            content=content,
+        )
+
+        self.db.add(message)
+        self.db.flush()
+        self.db.refresh(message)
+
+        return message
+
+    def create_assistant_message(
+        self,
+        *,
+        conversation_id: int,
+        content: str,
+    ) -> Message:
+        """
+        Create an assistant message.
+        """
+
+        message = Message(
+            conversation_id=conversation_id,
+            role="assistant",
+            content=content,
+        )
+
+        self.db.add(message)
+        self.db.flush()
+        self.db.refresh(message)
+
+        return message

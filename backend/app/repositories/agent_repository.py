@@ -5,7 +5,7 @@ from app.database.models.agent import Agent
 
 class AgentRepository:
     """
-    Repository for agent operations.
+   Repository for agent operations.
     """
 
     def __init__(
@@ -45,13 +45,24 @@ class AgentRepository:
             .first()
         )
 
+    def get_by_id(
+        self,
+        agent_id: int,
+    ) -> Agent | None:
+        """
+        Backward-compatible alias.
+        """
+
+        return self.get_active_by_id(
+            agent_id,
+        )
+
     def list_by_project(
         self,
         project_id: int,
     ) -> list[Agent]:
         """
-        Return all active agents
-        belonging to a project.
+        Return all active agents belonging to a project.
         """
 
         return (

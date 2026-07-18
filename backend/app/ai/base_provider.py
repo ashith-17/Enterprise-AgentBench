@@ -16,6 +16,16 @@ class BaseLLMProvider(ABC):
         request: ChatRequest,
     ) -> ChatResponse:
         """
-        Generate a response.
+        Generate a complete response.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def stream_generate(
+        self,
+        request: ChatRequest,
+    ):
+        """
+        Stream response chunks.
         """
         raise NotImplementedError
