@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from fastapi import Depends
-
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.ai.runtime.conversation_engine import (
@@ -11,7 +11,8 @@ from app.ai.schemas import (
     ChatResponseSchema,
 )
 from app.database.dependencies import get_db
-from fastapi.responses import StreamingResponse
+
+
 router = APIRouter(
     prefix="/ai",
     tags=["AI"],
@@ -31,6 +32,9 @@ def chat(
     return engine.run(
         conversation_id=request.conversation_id,
         user_message=request.message,
+        use_rag=request.use_rag,
+        rag_top_k=request.rag_top_k,
+        rag_rerank_top_k=request.rag_rerank_top_k,
     )
 
 
@@ -44,9 +48,9 @@ def stream_chat(
     engine = ConversationEngine(db)
 
     return StreamingResponse(
-    engine.stream(
-        conversation_id=request.conversation_id,
-        user_message=request.message,
-    ),
-    media_type="text/plain",
-)
+        engine.stream(
+            conversation_id=request.conversation_id,
+            user_message=request.message,
+        ),
+        media_type="text/plain",
+    )

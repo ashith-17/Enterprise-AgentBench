@@ -24,6 +24,9 @@ Answer the user's most recent question.
 
 If tool observations are available, use them as facts.
 
+If retrieved enterprise context is available, use it as the
+primary source of truth for claims related to the user's question.
+
 Do NOT call tools.
 
 Do NOT generate SQL.
@@ -32,7 +35,11 @@ Do NOT explain your reasoning.
 
 Respond in clear, natural language.
 
-If an observation contains the answer, use it directly.
+If an observation or retrieved context contains the answer,
+use it directly.
+
+When making claims based on retrieved context, cite the
+corresponding source using [Source N].
 """.strip(),
             }
         ]
@@ -47,6 +54,24 @@ If an observation contains the answer, use it directly.
                 {
                     "role": message.role,
                     "content": message.content,
+                }
+            )
+
+        # ------------------------------------------
+        # Retrieved RAG Context
+        # ------------------------------------------
+
+        if (
+            state.rag_context is not None
+            and state.rag_context.text.strip()
+        ):
+            prompt.append(
+                {
+                    "role": "system",
+                    "content": (
+                        "RETRIEVED ENTERPRISE CONTEXT:\n\n"
+                        f"{state.rag_context.text}"
+                    ),
                 }
             )
 

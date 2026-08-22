@@ -32,6 +32,8 @@ from app.ai.runtime.final_prompt_builder import (
     FinalPromptBuilder,
 )
 from app.ai.tools.tool_context import ToolContext
+from app.rag.engine import RAGEngine
+from app.rag.schemas import RAGQuery
 
 class ConversationEngine:
     """
@@ -66,6 +68,7 @@ class ConversationEngine:
         self.history_loader = HistoryLoader(
             self.message_repository,
         )
+        self.rag_engine = RAGEngine()
 
         if not ProviderRegistry.providers():
             register_providers()
@@ -77,6 +80,9 @@ class ConversationEngine:
         *,
         conversation_id: int,
         user_message: str,
+        use_rag: bool = False,
+        rag_top_k: int = 5,
+        rag_rerank_top_k: int = 3,
     ):
         """
         Execute a conversation.
@@ -156,12 +162,41 @@ class ConversationEngine:
             messages=messages,
         )
 
+        rag_result = None
+
+        if use_rag:
+           project = conversation.project
+
+           if project is None:
+              raise LookupError(
+              "Project not found for conversation."
+             )
+
+           rag_result = self.rag_engine.retrieve_context(
+               RAGQuery(
+                   query=user_message,
+                   top_k=rag_top_k,
+                   rerank_top_k=rag_rerank_top_k,
+                   project_id=conversation.project_id,
+                   organization_id=project.organization_id,
+               )
+           )
+        
+        state = AgentState(
+            messages=messages,
+            rag_context=(
+                rag_result.context
+                if rag_result is not None
+                else None
+            ),
+        )
+
         state = AgentLoop.run(
-            state=state,
-            context=tool_context,
-            provider=config.provider,
-            model=config.model_name,
-            temperature=config.temperature,
+                 state=state,
+                 context=tool_context,
+                 provider=config.provider,
+                 model=config.model_name,
+                 temperature=config.temperature,
         )
 
         # --------------------------------------------------
@@ -219,6 +254,17 @@ class ConversationEngine:
             response = provider.generate(
                 chat_request,
             )
+
+            if rag_result is not None:
+                response.sources = [
+                    {
+                       "id": source.id,
+                       "text": source.text,
+                       "score": source.score,
+                       "metadata": source.metadata,
+                    }
+                    for source in rag_result.context.sources
+                ]
 
         except Exception as exc:
 

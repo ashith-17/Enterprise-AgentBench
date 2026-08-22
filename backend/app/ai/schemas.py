@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ChatRequestSchema(BaseModel):
@@ -9,6 +9,20 @@ class ChatRequestSchema(BaseModel):
     conversation_id: int
 
     message: str
+
+    use_rag: bool = False
+
+    rag_top_k: int = Field(
+        default=5,
+        ge=1,
+        le=20,
+    )
+
+    rag_rerank_top_k: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+    )
 
 
 class ChatResponseSchema(BaseModel):
@@ -27,3 +41,7 @@ class ChatResponseSchema(BaseModel):
     total_tokens: int
 
     latency: float
+
+    sources: list[dict] = Field(
+        default_factory=list,
+    )

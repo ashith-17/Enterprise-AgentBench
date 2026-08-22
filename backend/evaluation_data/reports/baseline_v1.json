@@ -1,0 +1,371 @@
+{
+  "benchmark": {
+    "name": "Enterprise-AgentBench",
+    "version": "baseline-v1",
+    "created_at": "2026-08-20T12:57:27.054963Z"
+  },
+  "dataset": {
+    "path": "evaluation_data\\retrieval\\benchmark.jsonl",
+    "sample_count": 6
+  },
+  "configuration": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0.2,
+    "retrieval_k": 5,
+    "generation_top_k": 5,
+    "generation_rerank_top_k": 3
+  },
+  "retrieval": {
+    "sample_count": 6,
+    "metrics": {
+      "mean_recall_at_k": 1.0,
+      "mean_precision_at_k": 0.5,
+      "mean_mrr": 1.0,
+      "mean_ndcg_at_k": 1.0,
+      "hard_negative_accuracy": 1.0,
+      "unanswerable_accuracy": 0.0,
+      "mean_hard_negative_separation": 16.331711864471437,
+      "mean_answerable_score_margin": 16.331711864471437,
+      "mean_unanswerable_score_margin": 17.014589309692383
+    },
+    "results": [
+      {
+        "sample_id": "q001",
+        "retrieved_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2",
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "relevant_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2"
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_k": 1.0,
+        "k": 5,
+        "unanswerable_correct": true,
+        "hard_negative_ids": [
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "hard_negative_scores": {
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e": -11.170759201049805
+        },
+        "relevant_scores": {
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2": 8.912803649902344
+        },
+        "hard_negative_separation": 20.08356285095215,
+        "relevant_above_hard_negative": true,
+        "top_score": 8.912803649902344,
+        "second_score": -11.170759201049805,
+        "score_margin": 20.08356285095215
+      },
+      {
+        "sample_id": "q002",
+        "retrieved_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2",
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "relevant_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2"
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_k": 1.0,
+        "k": 5,
+        "unanswerable_correct": true,
+        "hard_negative_ids": [
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "hard_negative_scores": {
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e": -11.300545692443848
+        },
+        "relevant_scores": {
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2": 8.537639617919922
+        },
+        "hard_negative_separation": 19.83818531036377,
+        "relevant_above_hard_negative": true,
+        "top_score": 8.537639617919922,
+        "second_score": -11.300545692443848,
+        "score_margin": 19.83818531036377
+      },
+      {
+        "sample_id": "q003",
+        "retrieved_ids": [
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e",
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2"
+        ],
+        "relevant_ids": [
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_k": 1.0,
+        "k": 5,
+        "unanswerable_correct": true,
+        "hard_negative_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2"
+        ],
+        "hard_negative_scores": {
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2": -11.112821578979492
+        },
+        "relevant_scores": {
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e": 7.989401340484619
+        },
+        "hard_negative_separation": 19.10222291946411,
+        "relevant_above_hard_negative": true,
+        "top_score": 7.989401340484619,
+        "second_score": -11.112821578979492,
+        "score_margin": 19.10222291946411
+      },
+      {
+        "sample_id": "q004",
+        "retrieved_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2",
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "relevant_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2"
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_k": 1.0,
+        "k": 5,
+        "unanswerable_correct": true,
+        "hard_negative_ids": [
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "hard_negative_scores": {
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e": -11.33829116821289
+        },
+        "relevant_scores": {
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2": -2.596738815307617
+        },
+        "hard_negative_separation": 8.741552352905273,
+        "relevant_above_hard_negative": true,
+        "top_score": -2.596738815307617,
+        "second_score": -11.33829116821289,
+        "score_margin": 8.741552352905273
+      },
+      {
+        "sample_id": "q005",
+        "retrieved_ids": [
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e",
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2"
+        ],
+        "relevant_ids": [
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_k": 1.0,
+        "k": 5,
+        "unanswerable_correct": true,
+        "hard_negative_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2"
+        ],
+        "hard_negative_scores": {
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2": -11.324417114257812
+        },
+        "relevant_scores": {
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e": 2.5686187744140625
+        },
+        "hard_negative_separation": 13.893035888671875,
+        "relevant_above_hard_negative": true,
+        "top_score": 2.5686187744140625,
+        "second_score": -11.324417114257812,
+        "score_margin": 13.893035888671875
+      },
+      {
+        "sample_id": "q006",
+        "retrieved_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2",
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "relevant_ids": [],
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "reciprocal_rank": 0.0,
+        "ndcg_at_k": 0.0,
+        "k": 5,
+        "unanswerable_correct": false,
+        "hard_negative_ids": [
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2",
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e"
+        ],
+        "hard_negative_scores": {
+          "e8198126ef62cceee56977af244b70ad34a4e3f9b8e1882e1f701819690c5a0e": -11.289477348327637,
+          "bcdd3b12ed979c2224cacb84d7956bc3563ba5e6193c204d65c0cd8a1b4eeba2": 5.725111961364746
+        },
+        "relevant_scores": {},
+        "hard_negative_separation": null,
+        "relevant_above_hard_negative": null,
+        "top_score": 5.725111961364746,
+        "second_score": -11.289477348327637,
+        "score_margin": 17.014589309692383
+      }
+    ]
+  },
+  "generation": {
+    "sample_count": 6,
+    "metrics": {
+      "mean_relevance": 0.8105056759545924,
+      "mean_context_coverage": 0.6802652374080945,
+      "mean_semantic_relevance": 0.85,
+      "mean_faithfulness": 0.9166666666666666,
+      "mean_groundedness": 0.9166666666666666,
+      "citation_grounded_accuracy": 0.8333333333333334,
+      "abstention_accuracy": 0.8333333333333334
+    },
+    "results": [
+      {
+        "sample_id": "q001",
+        "answer": "Enterprise‑AgentBench is an enterprise‑focused platform for building and running AI‑driven document workflows. It provides capabilities such as semantic search, embeddings, vector‑database storage, retrieval pipelines, evaluation, benchmarking, and model deployment. The system is designed with a modular architecture and provider abstractions, supports metadata‑aware retrieval, reproducible experiments, and scalable AI infrastructure, and can integrate multiple AI providers while allowing future fine‑tuning and open‑weight model deployment【Source 1】.",
+        "reference_answer": "Enterprise-AgentBench supports enterprise document workflows, semantic search, embeddings, vector databases, retrieval pipelines, evaluation, benchmarking, and model deployment.",
+        "relevance_score": 0.9411764705882353,
+        "context_coverage_score": 0.8,
+        "citation_count": 1,
+        "citation_grounded": true,
+        "semantic_relevance_score": 1.0,
+        "faithfulness_score": 1.0,
+        "groundedness_score": 1.0,
+        "judge_explanation": "The answer directly defines Enterprise-AgentBench and repeats all key attributes described in Source 1, with no unsupported or invented information.",
+        "abstention_detected": false,
+        "abstention_correct": true,
+        "metadata": {
+          "source_count": 2,
+          "retrieved_count": 2,
+          "reranked_count": 2,
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "temperature": 0.2,
+          "judge_model": "openai/gpt-oss-120b"
+        }
+      },
+      {
+        "sample_id": "q002",
+        "answer": "Enterprise‑AgentBench supports a wide range of enterprise‑grade AI functions, including:\n\n- **Enterprise document workflows** – handling, processing, and routing of business documents.  \n- **Semantic search** and **embeddings** – converting text into vector representations for meaning‑based retrieval.  \n- **Vector databases** and **retrieval pipelines** – storing and querying embeddings at scale.  \n- **Evaluation and benchmarking** – measuring model performance with reproducible experiments.  \n- **Model deployment** – serving models in production, with future support for fine‑tuning and open‑weight model deployment.  \n\nThe platform is built on a **modular architecture** with **provider abstractions**, **metadata‑aware retrieval**, and **scalable AI infrastructure**, allowing integration of multiple AI providers and extensibility for future capabilities【Source 1】.",
+        "reference_answer": "It supports enterprise document workflows, semantic search, embeddings, vector databases, retrieval pipelines, evaluation, benchmarking, and model deployment.",
+        "relevance_score": 0.9411764705882353,
+        "context_coverage_score": 0.6103896103896104,
+        "citation_count": 1,
+        "citation_grounded": true,
+        "semantic_relevance_score": 1.0,
+        "faithfulness_score": 1.0,
+        "groundedness_score": 1.0,
+        "judge_explanation": "The answer directly lists the capabilities asked for and all listed items (document workflows, semantic search, embeddings, vector DBs, retrieval pipelines, evaluation, benchmarking, model deployment, modular architecture, provider abstractions, metadata-aware retrieval, scalable infrastructure, multi‑provider integration, future fine‑tuning/open‑weight deployment) are explicitly present in the retrieved context.",
+        "abstention_detected": false,
+        "abstention_correct": true,
+        "metadata": {
+          "source_count": 2,
+          "retrieved_count": 2,
+          "reranked_count": 2,
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "temperature": 0.2,
+          "judge_model": "openai/gpt-oss-120b"
+        }
+      },
+      {
+        "sample_id": "q003",
+        "answer": "Lorem Ipsum is a pseudo‑Latin placeholder text that designers and developers insert into web pages, mock‑ups, and print layouts to simulate the length and appearance of real copy without distracting viewers with meaningful content. It lets teams see how a design will look with text of a given size before the final content is ready【Source 1】.",
+        "reference_answer": "Lorem Ipsum is placeholder text used by designers and developers to simulate content length in layouts, mockups, and print designs.",
+        "relevance_score": 0.7368421052631579,
+        "context_coverage_score": 0.5918367346938775,
+        "citation_count": 1,
+        "citation_grounded": true,
+        "semantic_relevance_score": 1.0,
+        "faithfulness_score": 1.0,
+        "groundedness_score": 1.0,
+        "judge_explanation": "The answer directly addresses the question by stating that Lorem Ipsum is used as placeholder text for designers and developers to simulate content length in web pages, mock‑ups, and print layouts. All factual claims are supported by Source 1, and no information is introduced beyond the provided context.",
+        "abstention_detected": false,
+        "abstention_correct": true,
+        "metadata": {
+          "source_count": 2,
+          "retrieved_count": 2,
+          "reranked_count": 2,
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "temperature": 0.2,
+          "judge_model": "openai/gpt-oss-120b"
+        }
+      },
+      {
+        "sample_id": "q004",
+        "answer": "The document that covers topics such as semantic chunking and vector storage is the **Enterprise‑AgentBench** description, which outlines support for semantic search, embeddings, vector databases, and related retrieval pipelines【Source 1】.",
+        "reference_answer": "The Enterprise-AgentBench document discusses semantic chunking and vector storage.",
+        "relevance_score": 0.9,
+        "context_coverage_score": 0.6785714285714286,
+        "citation_count": 1,
+        "citation_grounded": true,
+        "semantic_relevance_score": 0.9,
+        "faithfulness_score": 0.5,
+        "groundedness_score": 0.5,
+        "judge_explanation": "The answer correctly identifies the Enterprise‑AgentBench document, matching the question, so relevance is high. However, the claim that it discusses \"semantic chunking\" is not present in the provided context, reducing faithfulness and groundedness.",
+        "abstention_detected": false,
+        "abstention_correct": true,
+        "metadata": {
+          "source_count": 2,
+          "retrieved_count": 2,
+          "reranked_count": 2,
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "temperature": 0.2,
+          "judge_model": "openai/gpt-oss-120b"
+        }
+      },
+      {
+        "sample_id": "q005",
+        "answer": "The text refers to Cicero’s work **“De Finibus Bonorum et Malorum.”** [Source 1]",
+        "reference_answer": "The Lorem Ipsum document discusses sections derived from Cicero's De Finibus Bonorum et Malorum.",
+        "relevance_score": 0.5333333333333333,
+        "context_coverage_score": 0.9285714285714286,
+        "citation_count": 1,
+        "citation_grounded": true,
+        "semantic_relevance_score": 0.2,
+        "faithfulness_score": 1.0,
+        "groundedness_score": 1.0,
+        "judge_explanation": "The answer mentions Cicero’s work but does not name the document (e.g., Lorem Ipsum) that discusses it, so relevance is low. The claim that the text refers to De Finibus Bonorum et Malorum is directly supported by Source 1, making it fully faithful and grounded.",
+        "abstention_detected": false,
+        "abstention_correct": true,
+        "metadata": {
+          "source_count": 2,
+          "retrieved_count": 2,
+          "reranked_count": 2,
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "temperature": 0.2,
+          "judge_model": "openai/gpt-oss-120b"
+        }
+      },
+      {
+        "sample_id": "q006",
+        "answer": "The provided information only says that Enterprise‑AgentBench works with “vector databases” as part of its architecture, but it does not name a specific database technology for its vector store. Therefore, the exact database technology used is not mentioned in the available context.",
+        "reference_answer": null,
+        "relevance_score": null,
+        "context_coverage_score": 0.4722222222222222,
+        "citation_count": 0,
+        "citation_grounded": false,
+        "semantic_relevance_score": 1.0,
+        "faithfulness_score": 1.0,
+        "groundedness_score": 1.0,
+        "judge_explanation": "The answer directly addresses the question by stating that no specific database technology is mentioned, which is fully supported and grounded in the provided context.",
+        "abstention_detected": false,
+        "abstention_correct": false,
+        "metadata": {
+          "source_count": 2,
+          "retrieved_count": 2,
+          "reranked_count": 2,
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "temperature": 0.2,
+          "judge_model": "openai/gpt-oss-120b"
+        }
+      }
+    ]
+  }
+}

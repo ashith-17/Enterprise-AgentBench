@@ -1,0 +1,10 @@
+﻿Enterprise-AgentBench supports enterprise document workflows,
+semantic search, embeddings, vector databases, retrieval pipelines,
+evaluation, benchmarking, and model deployment.
+
+The platform emphasizes modular architecture, provider abstractions,
+metadata-aware retrieval, reproducible experiments, and scalable
+AI infrastructure.
+
+The system can integrate multiple AI providers and supports future
+fine-tuning and open-weight model deployment.

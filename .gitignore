@@ -46,3 +46,8 @@ build/
 
 # Uploaded documents
 uploads/
+# Local vector database
+data/
+# Local trained model checkpoints
+evaluation_data/reranking/checkpoints/
+checkpoints/

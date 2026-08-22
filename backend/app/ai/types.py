@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -31,3 +31,7 @@ class ChatResponse:
     total_tokens: int
 
     latency: float
+
+    sources: list[dict] = field(
+        default_factory=list,
+    )

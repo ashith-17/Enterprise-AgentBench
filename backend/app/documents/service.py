@@ -10,6 +10,7 @@ from starlette.status import (
 
 from app.database.models.document import Document
 from app.database.models.user import User
+from app.document_processing.pipeline import DocumentPipeline
 from app.documents.schemas import DocumentResponse
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.membership_repository import MembershipRepository
@@ -33,6 +34,7 @@ class DocumentService:
         self.membership_repository = MembershipRepository(db)
 
         self.storage = LocalStorage()
+        self.document_pipeline = DocumentPipeline()
 
     def list_documents(
         self,
@@ -87,7 +89,7 @@ class DocumentService:
         current_user: User,
     ) -> DocumentResponse:
         """
-        Upload a document.
+        Upload and process a document.
         """
 
         project = (
@@ -165,11 +167,11 @@ class DocumentService:
                 detail="This document has already been uploaded.",
             )
 
-        # Reset stream before saving
+        # Reset stream before saving.
         file.file.seek(0)
 
         # ------------------------------------------
-        # Save file locally
+        # Save file
         # ------------------------------------------
 
         _, storage_path = self.storage.save(
@@ -177,7 +179,7 @@ class DocumentService:
         )
 
         # ------------------------------------------
-        # Save metadata
+        # Save document metadata
         # ------------------------------------------
 
         document = Document(
@@ -188,7 +190,7 @@ class DocumentService:
             file_size=len(file_bytes),
             storage_path=storage_path,
             file_hash=file_hash,
-            status="uploaded",
+            status="processing",
         )
 
         document = (
@@ -198,7 +200,37 @@ class DocumentService:
         )
 
         self.db.commit()
-        self.db.refresh(document)
+
+        self.db.refresh(
+            document,
+        )
+
+        # ------------------------------------------
+        # Process document
+        # ------------------------------------------
+
+        self.document_pipeline.process(
+            document.storage_path,
+            document_id=document.id,
+            project_id=document.project_id,
+            organization_id=project.organization_id,
+        )
+
+        # ------------------------------------------
+        # Mark processing complete
+        # ------------------------------------------
+
+        document.status = "processed"
+
+        self.document_repository.update(
+            document,
+        )
+
+        self.db.commit()
+
+        self.db.refresh(
+            document,
+        )
 
         return DocumentResponse.model_validate(
             document,
@@ -298,12 +330,12 @@ class DocumentService:
                 "You are not allowed to delete this document."
             )
 
-        # Delete file from disk
+        # Delete physical file.
         self.storage.delete(
             document.storage_path,
         )
 
-        # Soft delete database record
+        # Soft delete database record.
         self.document_repository.soft_delete(
             document,
         )
