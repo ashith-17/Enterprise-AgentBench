@@ -23,6 +23,7 @@ class PlanningEngine:
         model: str,
         temperature: float,
         state: AgentState,
+        tools_enabled: bool,
     ) -> AgentAction:
 
         llm = ProviderRegistry.get(
@@ -32,7 +33,9 @@ class PlanningEngine:
         planner_messages = [
             {
                 "role": "system",
-                "content": PlannerPromptBuilder.build(),
+                "content": PlannerPromptBuilder.build(
+                    tools_enabled=tools_enabled,
+                ),
             }
         ]
 
@@ -60,9 +63,8 @@ class PlanningEngine:
         )
 
         # ------------------------------------------
-        # Debug Prompt
+        # Build planner request
         # ------------------------------------------
-
 
         request = ChatRequest(
             model=model,
@@ -75,9 +77,17 @@ class PlanningEngine:
         )
 
         # ------------------------------------------
-        # Debug Response
+        # No tools allowed
         # ------------------------------------------
 
+        if not tools_enabled:
+            return AgentAction(
+                action="respond",
+            )
+
+        # ------------------------------------------
+        # Planner finished
+        # ------------------------------------------
 
         if response.content.strip() == "NONE":
             return AgentAction(
@@ -89,12 +99,9 @@ class PlanningEngine:
         )
 
         if tool is None:
-
             return AgentAction(
                 action="respond",
             )
-
-        
 
         tool_name = tool.pop(
             "tool",

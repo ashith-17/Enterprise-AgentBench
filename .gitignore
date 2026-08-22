@@ -51,3 +51,4 @@ data/
 # Local trained model checkpoints
 evaluation_data/reranking/checkpoints/
 checkpoints/
+openapi.json

@@ -2,12 +2,27 @@ from sqlalchemy.orm import Session
 
 from app.ai.bootstrap import register_providers
 from app.ai.registry import ProviderRegistry
+from app.ai.runtime.agent_loop import AgentLoop
+from app.ai.runtime.agent_state import AgentState
+from app.ai.runtime.final_prompt_builder import (
+    FinalPromptBuilder,
+)
 from app.ai.runtime.history_loader import HistoryLoader
-from app.ai.types import ChatRequest
+from app.ai.tools.bootstrap import register_tools
+from app.ai.tools.registry import ToolRegistry
+from app.ai.tools.tool_context import ToolContext
+from app.ai.types import ChatRequest, ChatResponse
 
 from app.common.enums import RunStatus
 
 from app.database.models.agent_run import AgentRun
+
+from app.evaluation.evidence_judge import (
+    EvidenceSufficiencyJudge,
+)
+
+from app.rag.engine import RAGEngine
+from app.rag.schemas import RAGQuery
 
 from app.repositories.agent_config_repository import (
     AgentConfigRepository,
@@ -24,22 +39,32 @@ from app.repositories.conversation_repository import (
 from app.repositories.message_repository import (
     MessageRepository,
 )
-from app.ai.tools.bootstrap import register_tools
-from app.ai.tools.registry import ToolRegistry
-from app.ai.runtime.agent_loop import AgentLoop
-from app.ai.runtime.agent_state import AgentState
-from app.ai.runtime.final_prompt_builder import (
-    FinalPromptBuilder,
-)
-from app.ai.tools.tool_context import ToolContext
-from app.rag.engine import RAGEngine
-from app.rag.schemas import RAGQuery
+
 
 class ConversationEngine:
     """
-    Coordinates the execution
-    of an AI conversation.
+    Coordinates execution of an AI conversation.
+
+    Responsibilities:
+
+    1. Load the conversation.
+    2. Persist the user message.
+    3. Load the agent and its published configuration.
+    4. Run RAG retrieval when enabled.
+    5. Evaluate evidence sufficiency.
+    6. Abstain when evidence is insufficient.
+    7. Run the agent runtime when appropriate.
+    8. Build the final grounded prompt.
+    9. Generate the assistant response.
+    10. Attach retrieved sources.
+    11. Persist the assistant message.
+    12. Record agent-run metrics.
     """
+
+    ABSTENTION_MESSAGE = (
+        "I don't have enough reliable information in "
+        "the retrieved context to answer this question."
+    )
 
     def __init__(
         self,
@@ -47,31 +72,59 @@ class ConversationEngine:
     ):
         self.db = db
 
-        self.agent_repository = AgentRepository(db)
+        self.agent_repository = AgentRepository(
+            db,
+        )
 
         self.agent_config_repository = (
-            AgentConfigRepository(db)
+            AgentConfigRepository(
+                db,
+            )
         )
 
         self.conversation_repository = (
-            ConversationRepository(db)
+            ConversationRepository(
+                db,
+            )
         )
 
         self.message_repository = (
-            MessageRepository(db)
+            MessageRepository(
+                db,
+            )
         )
 
         self.agent_run_repository = (
-            AgentRunRepository(db)
+            AgentRunRepository(
+                db,
+            )
         )
 
         self.history_loader = HistoryLoader(
             self.message_repository,
         )
+
+        # --------------------------------------------------
+        # RAG
+        # --------------------------------------------------
+
         self.rag_engine = RAGEngine()
+
+        # --------------------------------------------------
+        # Evidence sufficiency
+        # --------------------------------------------------
+
+        self.evidence_judge = (
+            EvidenceSufficiencyJudge()
+        )
+
+        # --------------------------------------------------
+        # Providers / tools
+        # --------------------------------------------------
 
         if not ProviderRegistry.providers():
             register_providers()
+
         if not ToolRegistry.list_names():
             register_tools()
 
@@ -83,14 +136,30 @@ class ConversationEngine:
         use_rag: bool = False,
         rag_top_k: int = 5,
         rag_rerank_top_k: int = 3,
-    ):
+    ) -> ChatResponse:
         """
-        Execute a conversation.
+        Execute a non-streaming AI conversation.
+
+        RAG flow:
+
+            user question
+                ↓
+            retrieval + reranking
+                ↓
+            evidence sufficiency
+                ↓
+            ┌───────────────┐
+            │               │
+         insufficient    sufficient
+            │               │
+         abstain        agent runtime
+                            ↓
+                     grounded generation
         """
 
-        # --------------------------------------------------
-        # Load Conversation
-        # --------------------------------------------------
+        # ==================================================
+        # Load conversation
+        # ==================================================
 
         conversation = (
             self.conversation_repository.get_by_id(
@@ -100,21 +169,21 @@ class ConversationEngine:
 
         if conversation is None:
             raise LookupError(
-                "Conversation not found."
+                "Conversation not found.",
             )
 
-        # --------------------------------------------------
-        # Save User Message
-        # --------------------------------------------------
+        # ==================================================
+        # Save user message
+        # ==================================================
 
         self.message_repository.create_user_message(
             conversation_id=conversation.id,
             content=user_message,
         )
 
-        # --------------------------------------------------
-        # Load Agent
-        # --------------------------------------------------
+        # ==================================================
+        # Load agent
+        # ==================================================
 
         agent = self.agent_repository.get_by_id(
             conversation.agent_id,
@@ -122,12 +191,12 @@ class ConversationEngine:
 
         if agent is None:
             raise LookupError(
-                "Agent not found."
+                "Agent not found.",
             )
 
-        # --------------------------------------------------
-        # Load Published Configuration
-        # --------------------------------------------------
+        # ==================================================
+        # Load published configuration
+        # ==================================================
 
         config = (
             self.agent_config_repository.get_published_config(
@@ -137,96 +206,12 @@ class ConversationEngine:
 
         if config is None:
             raise LookupError(
-                "Published agent configuration not found."
+                "Published agent configuration not found.",
             )
-        
-        tool_context = ToolContext(
-            db=self.db,
-            provider=config.provider,
-            model=config.model_name,
-        ) 
 
-        # --------------------------------------------------
-        # Load Conversation History
-        # --------------------------------------------------
-
-        messages = self.history_loader.load(
-            conversation.id,
-        )
-
-        # --------------------------------------------------
-        # Agent Runtime
-        # --------------------------------------------------
-
-        state = AgentState(
-            messages=messages,
-        )
-
-        rag_result = None
-
-        if use_rag:
-           project = conversation.project
-
-           if project is None:
-              raise LookupError(
-              "Project not found for conversation."
-             )
-
-           rag_result = self.rag_engine.retrieve_context(
-               RAGQuery(
-                   query=user_message,
-                   top_k=rag_top_k,
-                   rerank_top_k=rag_rerank_top_k,
-                   project_id=conversation.project_id,
-                   organization_id=project.organization_id,
-               )
-           )
-        
-        state = AgentState(
-            messages=messages,
-            rag_context=(
-                rag_result.context
-                if rag_result is not None
-                else None
-            ),
-        )
-
-        state = AgentLoop.run(
-                 state=state,
-                 context=tool_context,
-                 provider=config.provider,
-                 model=config.model_name,
-                 temperature=config.temperature,
-        )
-
-        # --------------------------------------------------
-        # Build Prompt
-        # --------------------------------------------------
-
-        prompt = FinalPromptBuilder.build(
-            state,
-        )
-
-        # --------------------------------------------------
-        # Build Chat Request
-        # --------------------------------------------------
-
-        chat_request = ChatRequest(
-            messages=prompt,
-            model=config.model_name,
-            temperature=config.temperature,
-        )
-        # --------------------------------------------------
-        # Select Provider
-        # --------------------------------------------------
-
-        provider = ProviderRegistry.get(
-            config.provider,
-        )
-
-        # --------------------------------------------------
-        # Create Agent Run
-        # --------------------------------------------------
+        # ==================================================
+        # Create agent run
+        # ==================================================
 
         run = AgentRun(
             conversation_id=conversation.id,
@@ -245,28 +230,299 @@ class ConversationEngine:
             run,
         )
 
-        # --------------------------------------------------
-        # Execute LLM
-        # --------------------------------------------------
+        # ==================================================
+        # Effective RAG configuration
+        #
+        # Retrieval is only allowed when BOTH:
+        #
+        # 1. caller requested RAG
+        # 2. published agent config enables RAG
+        # ==================================================
+
+        rag_enabled = (
+            use_rag
+            and config.rag_enabled
+        )
+
+        # ==================================================
+        # Tool context
+        # ==================================================
+
+        tool_context = ToolContext(
+            db=self.db,
+            provider=config.provider,
+            model=config.model_name,
+            tools_enabled=config.tools_enabled,
+        )
+
+        # ==================================================
+        # Load conversation history
+        # ==================================================
+
+        messages = self.history_loader.load(
+            conversation.id,
+        )
+
+        # ==================================================
+        # RAG retrieval
+        # ==================================================
+
+        rag_result = None
 
         try:
+
+            if rag_enabled:
+
+                project = (
+                    conversation.project
+                )
+
+                if project is None:
+                    raise LookupError(
+                        "Project not found for conversation.",
+                    )
+
+                rag_result = (
+                    self.rag_engine.retrieve_context(
+                        RAGQuery(
+                            query=user_message,
+                            top_k=rag_top_k,
+                            rerank_top_k=rag_rerank_top_k,
+                            project_id=(
+                                conversation.project_id
+                            ),
+                            organization_id=(
+                                project.organization_id
+                            ),
+                        ),
+                    )
+                )
+
+                # ==================================================
+                # Evidence sufficiency
+                # ==================================================
+
+                evidence = rag_result.metadata.get(
+                    "reranked_evidence",
+                    [],
+                )
+
+                evidence_sections = [
+                    (
+                        f"[Source {index + 1}]\n"
+                        f"{item['text']}"
+                    )
+                    for index, item
+                    in enumerate(evidence)
+                    if isinstance(item, dict)
+                    and item.get("text")
+                ]
+
+                full_evidence = (
+                    "\n\n".join(
+                        evidence_sections,
+                    )
+                )
+
+                evidence_result = (
+                    self.evidence_judge.evaluate(
+                        question=user_message,
+                        context=full_evidence,
+                        provider=config.provider,
+                        model=config.model_name,
+                    )
+                )
+
+                # Store diagnostic information
+                rag_result.metadata[
+                    "evidence_sufficiency"
+                ] = {
+                    "sufficient": (
+                        evidence_result.sufficient
+                    ),
+                    "confidence": (
+                        evidence_result.confidence
+                    ),
+                    "explanation": (
+                        evidence_result.explanation
+                    ),
+                }
+
+                # ==================================================
+                # ABSTENTION
+                # ==================================================
+
+                if not evidence_result.sufficient:
+
+                    response = ChatResponse(
+                        content=self.ABSTENTION_MESSAGE,
+                        model=config.model_name,
+                        prompt_tokens=0,
+                        completion_tokens=0,
+                        total_tokens=0,
+                        latency=0.0,
+                        sources=[
+                            {
+                                "id": source.id,
+                                "text": source.text,
+                                "score": source.score,
+                                "metadata": dict(
+                                    source.metadata,
+                                ),
+                            }
+                            for source
+                            in rag_result.context.sources
+                        ],
+                    )
+
+                    # Persist abstention response
+                    self.message_repository.create_assistant_message(
+                        conversation_id=conversation.id,
+                        content=response.content,
+                    )
+
+                    # Mark run complete
+                    self.agent_run_repository.update_metrics(
+                        run,
+                        latency_ms=0.0,
+                        prompt_tokens=0,
+                        completion_tokens=0,
+                        total_tokens=0,
+                        estimated_cost=0.0,
+                    )
+
+                    self.agent_run_repository.mark_completed(
+                        run,
+                    )
+
+                    self.db.commit()
+
+                    return response
+
+            # ==================================================
+            # Build agent state
+            # ==================================================
+
+            state = AgentState(
+                messages=messages,
+                rag_context=(
+                    rag_result.context
+                    if rag_result is not None
+                    else None
+                ),
+            )
+
+            # ==================================================
+            # Agent runtime
+            #
+            # The runtime still handles tool-enabled agents.
+            # tools_enabled is enforced by ToolContext/AgentLoop.
+            # ==================================================
+
+            state = AgentLoop.run(
+                state=state,
+                context=tool_context,
+                provider=config.provider,
+                model=config.model_name,
+                temperature=config.temperature,
+            )
+
+            # ==================================================
+            # Build final grounded prompt
+            # ==================================================
+
+            prompt = FinalPromptBuilder.build(
+                state,
+            )
+
+            # ==================================================
+            # Build chat request
+            # ==================================================
+
+            chat_request = ChatRequest(
+                messages=prompt,
+                model=config.model_name,
+                temperature=config.temperature,
+            )
+
+            # ==================================================
+            # Select provider
+            # ==================================================
+
+            provider = ProviderRegistry.get(
+                config.provider,
+            )
+
+            # ==================================================
+            # Generate final response
+            # ==================================================
 
             response = provider.generate(
                 chat_request,
             )
 
+            # ==================================================
+            # Attach retrieved sources
+            # ==================================================
+
             if rag_result is not None:
+
                 response.sources = [
                     {
-                       "id": source.id,
-                       "text": source.text,
-                       "score": source.score,
-                       "metadata": source.metadata,
+                        "id": source.id,
+                        "text": source.text,
+                        "score": source.score,
+                        "metadata": dict(
+                            source.metadata,
+                        ),
                     }
-                    for source in rag_result.context.sources
+                    for source
+                    in rag_result.context.sources
                 ]
 
+            # ==================================================
+            # Save assistant message
+            # ==================================================
+
+            self.message_repository.create_assistant_message(
+                conversation_id=conversation.id,
+                content=response.content,
+            )
+
+            # ==================================================
+            # Update agent-run metrics
+            # ==================================================
+
+            self.agent_run_repository.update_metrics(
+                run,
+                latency_ms=(
+                    response.latency * 1000
+                ),
+                prompt_tokens=(
+                    response.prompt_tokens
+                ),
+                completion_tokens=(
+                    response.completion_tokens
+                ),
+                total_tokens=(
+                    response.total_tokens
+                ),
+                estimated_cost=0.0,
+            )
+
+            self.agent_run_repository.mark_completed(
+                run,
+            )
+
+            self.db.commit()
+
+            return response
+
         except Exception as exc:
+
+            # --------------------------------------------------
+            # Roll the agent run into FAILED state
+            # --------------------------------------------------
 
             self.agent_run_repository.mark_failed(
                 run,
@@ -277,36 +533,6 @@ class ConversationEngine:
 
             raise
 
-        # --------------------------------------------------
-        # Save Assistant Message
-        # --------------------------------------------------
-
-        self.message_repository.create_assistant_message(
-            conversation_id=conversation.id,
-            content=response.content,
-        )
-
-        # --------------------------------------------------
-        # Update Metrics
-        # --------------------------------------------------
-
-        self.agent_run_repository.update_metrics(
-            run,
-            latency_ms=response.latency * 1000,
-            prompt_tokens=response.prompt_tokens,
-            completion_tokens=response.completion_tokens,
-            total_tokens=response.total_tokens,
-            estimated_cost=0.0,
-        )
-
-        self.agent_run_repository.mark_completed(
-            run,
-        )
-
-        self.db.commit()
-
-        return response
-        
     def stream(
         self,
         *,
@@ -315,33 +541,39 @@ class ConversationEngine:
     ):
         """
         Stream an AI conversation.
+
+        The streaming path currently preserves the existing
+        runtime behavior. Non-streaming /chat should be used
+        for the full RAG + evidence-gate path.
         """
 
-        # --------------------------------------------------
-        # Load Conversation
-        # --------------------------------------------------
+        # ==================================================
+        # Load conversation
+        # ==================================================
 
-        conversation = self.conversation_repository.get_by_id(
-            conversation_id,
+        conversation = (
+            self.conversation_repository.get_by_id(
+                conversation_id,
+            )
         )
 
         if conversation is None:
             raise LookupError(
-                "Conversation not found."
+                "Conversation not found.",
             )
 
-        # --------------------------------------------------
-        # Save User Message
-        # --------------------------------------------------
+        # ==================================================
+        # Save user message
+        # ==================================================
 
         self.message_repository.create_user_message(
             conversation_id=conversation.id,
             content=user_message,
         )
 
-        # --------------------------------------------------
-        # Load Agent
-        # --------------------------------------------------
+        # ==================================================
+        # Load agent
+        # ==================================================
 
         agent = self.agent_repository.get_by_id(
             conversation.agent_id,
@@ -349,63 +581,70 @@ class ConversationEngine:
 
         if agent is None:
             raise LookupError(
-                "Agent not found."
+                "Agent not found.",
             )
 
-        # --------------------------------------------------
-        # Load Published Configuration
-        # --------------------------------------------------
+        # ==================================================
+        # Load published configuration
+        # ==================================================
 
-        config = self.agent_config_repository.get_published_config(
-            agent.id,
+        config = (
+            self.agent_config_repository.get_published_config(
+                agent.id,
+            )
         )
 
         if config is None:
             raise LookupError(
-                "Published agent configuration not found."
+                "Published agent configuration not found.",
             )
 
-        # --------------------------------------------------
-        # Load History
-        # --------------------------------------------------
-
-        messages = self.history_loader.load(
-            conversation.id,
-        )
-        
-        # --------------------------------------------------
-        # Agent Runtime
-        # --------------------------------------------------
+        # ==================================================
+        # Tool context
+        # ==================================================
 
         tool_context = ToolContext(
             db=self.db,
             provider=config.provider,
             model=config.model_name,
+            tools_enabled=config.tools_enabled,
         )
+
+        # ==================================================
+        # Load history
+        # ==================================================
+
+        messages = self.history_loader.load(
+            conversation.id,
+        )
+
+        # ==================================================
+        # Agent runtime
+        # ==================================================
 
         state = AgentState(
             messages=messages,
         )
 
         state = AgentLoop.run(
-           state=state,
-           context=tool_context,
-           provider=config.provider,
-           model=config.model_name,
-           temperature=config.temperature,
+            state=state,
+            context=tool_context,
+            provider=config.provider,
+            model=config.model_name,
+            temperature=config.temperature,
         )
 
-        # --------------------------------------------------
-        # Build Prompt
-        # --------------------------------------------------
+        # ==================================================
+        # Final prompt
+        # ==================================================
 
         prompt = FinalPromptBuilder.build(
             state,
         )
-    
-        # --------------------------------------------------
-        # Build Chat Request
-        # --------------------------------------------------
+
+        # ==================================================
+        # Chat request
+        # ==================================================
 
         chat_request = ChatRequest(
             messages=prompt,
@@ -413,17 +652,17 @@ class ConversationEngine:
             temperature=config.temperature,
         )
 
-        # --------------------------------------------------
-        # Select Provider
-        # --------------------------------------------------
+        # ==================================================
+        # Provider
+        # ==================================================
 
         provider = ProviderRegistry.get(
             config.provider,
         )
 
-        # --------------------------------------------------
-        # Stream Response
-        # --------------------------------------------------
+        # ==================================================
+        # Stream
+        # ==================================================
 
         return provider.stream_generate(
             chat_request,

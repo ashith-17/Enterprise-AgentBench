@@ -26,11 +26,6 @@ class AgentLoop:
             state.step += 1
 
             # ------------------------------------------
-            # Find latest user message
-            # ------------------------------------------
-
-
-            # ------------------------------------------
             # Ask planner
             # ------------------------------------------
 
@@ -39,6 +34,7 @@ class AgentLoop:
                 model=model,
                 temperature=0,
                 state=state,
+                tools_enabled=context.tools_enabled,
             )
 
             # ------------------------------------------
@@ -46,6 +42,16 @@ class AgentLoop:
             # ------------------------------------------
 
             if action.action == "respond":
+                break
+
+            # ------------------------------------------
+            # Defense-in-depth
+            #
+            # Never execute a tool when the agent
+            # configuration has disabled tools.
+            # ------------------------------------------
+
+            if not context.tools_enabled:
                 break
 
             # ------------------------------------------
@@ -69,16 +75,10 @@ class AgentLoop:
                 )
             )
 
-            #
-            # IMPORTANT
-            #
-            # Right now the planner does not yet
-            # understand observations.
-            #
-            # So stop after one execution.
-            #
-            # In AgentLoop v4 we'll remove this break.
-            #
+            # ------------------------------------------
+            # Current runtime intentionally stops after
+            # one tool execution.
+            # ------------------------------------------
 
             break
 

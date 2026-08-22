@@ -4,10 +4,16 @@ from app.ai.tools.registry import ToolRegistry
 class PlannerPromptBuilder:
     """
     Builds the planner prompt dynamically.
+
+    Only tools allowed by the current agent
+    configuration are advertised to the planner.
     """
 
     @staticmethod
-    def build() -> str:
+    def build(
+        *,
+        tools_enabled: bool,
+    ) -> str:
 
         prompt = """
 You are the planning component of an enterprise AI agent.
@@ -16,61 +22,92 @@ Your ONLY job is deciding whether a tool must be executed.
 
 Never answer the user's question.
 
+"""
+
+        if not tools_enabled:
+            prompt += """
+--------------------------------------------------
+TOOLS
+--------------------------------------------------
+
+No tools are available for this agent.
+
+Do not request calculator, SQL, web search,
+or any other tool.
+
+If no tool is available, respond exactly:
+
+NONE
+
+"""
+
+        else:
+            prompt += """
 --------------------------------------------------
 AVAILABLE TOOLS
 --------------------------------------------------
 
 """
 
-        for tool in ToolRegistry.tools():
+            for tool in ToolRegistry.tools():
 
-            prompt += f"{tool.NAME}\n"
+                prompt += f"{tool.NAME}\n"
 
-            prompt += f"{tool.DESCRIPTION}\n\n"
+                prompt += (
+                    f"{tool.DESCRIPTION}\n\n"
+                )
 
-            if tool.PARAMETERS:
+                if tool.PARAMETERS:
 
-                prompt += "Arguments:\n"
+                    prompt += "Arguments:\n"
 
-                for name, typ in tool.PARAMETERS.items():
+                    for name, typ in (
+                        tool.PARAMETERS.items()
+                    ):
 
-                    prompt += f"- {name} ({typ})\n"
+                        prompt += (
+                            f"- {name} ({typ})\n"
+                        )
 
-                prompt += "\n"
+                    prompt += "\n"
 
-            if tool.EXAMPLES:
+                if tool.EXAMPLES:
 
-                prompt += "Examples:\n"
+                    prompt += "Examples:\n"
 
-                for example in tool.EXAMPLES:
+                    for example in tool.EXAMPLES:
 
-                    prompt += f"- {example}\n"
+                        prompt += (
+                            f"- {example}\n"
+                        )
 
-                prompt += "\n"
+                    prompt += "\n"
 
-            prompt += "Example JSON:\n"
+                prompt += "Example JSON:\n"
 
-            prompt += "{\n"
+                prompt += "{\n"
 
-            prompt += f'  "tool": "{tool.NAME}"'
+                prompt += (
+                    f'  "tool": "{tool.NAME}"'
+                )
 
-            if tool.PARAMETERS:
+                if tool.PARAMETERS:
 
-                for name in tool.PARAMETERS:
+                    for name in tool.PARAMETERS:
 
-                    example = (
-                        tool.EXAMPLES[0]
-                        if tool.EXAMPLES
-                        else ""
-                    )
+                        example = (
+                            tool.EXAMPLES[0]
+                            if tool.EXAMPLES
+                            else ""
+                        )
 
-                    prompt += ",\n"
+                        prompt += ",\n"
 
-                    prompt += (
-                        f'  "{name}": "{example}"'
-                    )
+                        prompt += (
+                            f'  "{name}": "{example}"'
+                        )
 
-            prompt += "\n}\n\n"
+                prompt += "\n}\n\n"
 
         prompt += """
 --------------------------------------------------

@@ -15,3 +15,5 @@ class ToolContext:
     provider: str
 
     model: str
+
+    tools_enabled: bool = False

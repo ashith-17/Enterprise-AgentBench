@@ -83,7 +83,7 @@ class OrganizationService:
 
        memberships = (
           self.membership_repository
-          .list_user_memberships(
+          .get_user_memberships(
           current_user.id,
         )
         )
